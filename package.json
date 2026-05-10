@@ -1,0 +1,15 @@
+{
+  "name": "linkedin-job-match-extension",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:extension": "npm run dev --workspace @career-assistant/extension",
+    "dev:api": "npm run dev --workspace @career-assistant/api",
+    "build": "npm run build --workspace @career-assistant/shared && npm run build --workspace @career-assistant/extension && npm run build --workspace @career-assistant/api",
+    "typecheck": "npm run typecheck --workspace @career-assistant/shared && npm run typecheck --workspace @career-assistant/extension && npm run typecheck --workspace @career-assistant/api"
+  }
+}
