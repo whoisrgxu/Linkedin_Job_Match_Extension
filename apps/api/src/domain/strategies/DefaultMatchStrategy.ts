@@ -22,12 +22,16 @@ function collectKeywords(text: string) {
   return [...new Set(tokens.filter((token) => !STOP_WORDS.has(token)))];
 }
 
+// Strategies exist so the project can grow beyond one scoring heuristic without
+// rewriting the matching engine. A senior-role strategy could replace this one.
 export class DefaultMatchStrategy implements MatchStrategy {
   createContext(job: JobPosting, scrubbedResumeText: string) {
     const jobKeywords = collectKeywords(`${job.title} ${job.description} ${job.skills.join(" ")}`);
     const resumeKeywords = new Set(collectKeywords(scrubbedResumeText));
     const matchedKeywords = jobKeywords.filter((keyword) => resumeKeywords.has(keyword)).slice(0, 12);
     const missingKeywords = jobKeywords.filter((keyword) => !resumeKeywords.has(keyword)).slice(0, 12);
+    // This baseline score is intentionally cheap and deterministic. It gives the
+    // LLM grounded evidence instead of asking it to invent a score from scratch.
     const baselineScore = Math.round((matchedKeywords.length / Math.max(jobKeywords.length, 1)) * 100);
 
     return {
@@ -43,4 +47,3 @@ export class DefaultMatchStrategy implements MatchStrategy {
     };
   }
 }
-

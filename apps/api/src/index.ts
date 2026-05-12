@@ -5,6 +5,8 @@ import { createContainer } from "./container";
 import { createAnalysisRouter } from "./infrastructure/http/routes/analysis";
 import { createBillingRouter } from "./infrastructure/http/routes/billing";
 
+// App startup is intentionally thin. All provider selection and dependency
+// wiring happens in the container so this file stays focused on HTTP concerns.
 const container = createContainer();
 const app = new Hono();
 
@@ -34,6 +36,8 @@ app.route(
 );
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Local development uses the Node server. Vercel consumes the exported Hono
+  // app directly and runs the same request pipeline on the edge.
   serve({
     fetch: app.fetch,
     port: 8787

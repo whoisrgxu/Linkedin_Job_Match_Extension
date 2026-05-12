@@ -2,6 +2,8 @@ import type { AnalysisResult, JobPosting } from "@career-assistant/shared";
 import type { MatchStrategy } from "../contracts/MatchStrategy";
 import { LLMManager } from "./LLMManager";
 
+// The matching engine keeps the sequence explicit:
+// strategy builds deterministic evidence first, then the LLM elaborates on it.
 export class MatchingEngine {
   constructor(
     private readonly strategy: MatchStrategy,
@@ -13,4 +15,3 @@ export class MatchingEngine {
     return this.llmManager.analyze(job, scrubbedResumeText, context);
   }
 }
-

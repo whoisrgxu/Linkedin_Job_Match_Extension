@@ -1,6 +1,8 @@
 import type { AnalysisResult } from "@career-assistant/shared";
 import type { ILLMProvider, LLMAnalysisPrompt } from "../../domain/contracts/ILLMProvider";
 
+// This adapter is the only place that knows how to call Gemini. Swapping to a
+// different model provider should leave the use cases and domain untouched.
 export class GeminiLLMProvider implements ILLMProvider {
   constructor(
     private readonly apiKey: string,
@@ -29,6 +31,8 @@ export class GeminiLLMProvider implements ILLMProvider {
                     "You are an ATS-style match analyst.",
                     "Return valid JSON with keys: score, summary, strengths, gaps, suggestions, keywordCoverage.",
                     "Use the deterministic context first, then refine with the job description and scrubbed resume.",
+                    // The domain sends grounded match context so the provider can
+                    // enrich the result instead of deciding the entire workflow.
                     `Deterministic context: ${JSON.stringify(prompt.context)}`,
                     `Job: ${JSON.stringify(prompt.job)}`,
                     `Scrubbed resume: ${prompt.scrubbedResumeText}`
@@ -57,4 +61,3 @@ export class GeminiLLMProvider implements ILLMProvider {
     return JSON.parse(rawText) as AnalysisResult;
   }
 }
-

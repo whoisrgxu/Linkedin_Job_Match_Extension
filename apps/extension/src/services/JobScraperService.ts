@@ -1,5 +1,7 @@
 import type { JobPosting } from "@career-assistant/shared";
 
+// LinkedIn changes markup frequently, so this service keeps selector knowledge
+// in one place and returns a normalized job payload to the rest of the app.
 export class JobScraperService {
   private readonly descriptionSelectors = [
     ".jobs-description__content .jobs-box__html-content",
@@ -40,6 +42,8 @@ export class JobScraperService {
   }
 
   private readText(documentRef: Document, selectors: string[]) {
+    // Each field uses a selector fallback chain. That keeps small layout changes
+    // isolated to this service instead of forcing UI or API changes.
     for (const selector of selectors) {
       const value = documentRef.querySelector(selector)?.textContent?.trim();
       if (value) {
@@ -51,8 +55,9 @@ export class JobScraperService {
   }
 
   private extractSkills(description: string) {
+    // This is intentionally heuristic for MVP speed. The backend owns the real
+    // match reasoning; the scraper only provides lightweight hints from the JD.
     const matchedSkills = description.match(/\b[A-Z][A-Za-z0-9+#/. -]{1,24}\b/g) ?? [];
     return [...new Set(matchedSkills)].slice(0, 15);
   }
 }
-

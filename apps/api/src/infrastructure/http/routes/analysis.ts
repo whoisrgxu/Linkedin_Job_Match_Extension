@@ -19,11 +19,15 @@ export function createAnalysisRouter(dependencies: AnalysisRouteDependencies) {
   const router = new Hono();
 
   router.post("/analyze", async (context) => {
+    // Route handlers stay deliberately small: validate the transport payload,
+    // call the use case, and translate the result back into HTTP.
     const body = await context.req.json();
     if (!isAnalyzeJobMatchRequest(body)) {
       return context.json({ error: "Invalid analysis payload." }, 400);
     }
 
+    // These headers are optional so the same endpoint can serve both anonymous
+    // extension traffic and authenticated clients later.
     const response = await dependencies.analyzeJobMatchUseCase.execute(body, {
       userId: context.req.header("x-user-id") ?? undefined,
       userEmail: context.req.header("x-user-email") ?? undefined,
@@ -35,4 +39,3 @@ export function createAnalysisRouter(dependencies: AnalysisRouteDependencies) {
 
   return router;
 }
-

@@ -10,6 +10,8 @@ interface AnalyzeJobMatchOptions {
   resumeFileName?: string;
 }
 
+// The use case coordinates the end-to-end analysis workflow. It is the bridge
+// between transport input, domain services, and persistence side effects.
 export class AnalyzeJobMatchUseCase {
   constructor(
     private readonly privacyService: PrivacyService,
@@ -22,10 +24,13 @@ export class AnalyzeJobMatchUseCase {
     request: AnalyzeJobMatchRequest,
     options: AnalyzeJobMatchOptions = {}
   ): Promise<AnalyzeJobMatchResponse> {
+    // Privacy is enforced before any provider or repository sees the resume.
     const scrubbedResumeText = this.privacyService.scrubResumeText(request.resumeText);
     const result = await this.matchingEngine.analyze(request.job, scrubbedResumeText);
 
     if (options.userId && options.userEmail) {
+      // Persistence is optional for MVP requests. Anonymous analyses can still
+      // run without a backing user record or resume history.
       await this.userRepository.save({
         id: options.userId,
         email: options.userEmail,
@@ -46,4 +51,3 @@ export class AnalyzeJobMatchUseCase {
     };
   }
 }
-

@@ -21,6 +21,8 @@ import { StubPaymentGateway } from "./infrastructure/payments/StubPaymentGateway
 export function createContainer() {
   const env = loadEnv();
 
+  // Every vendor-specific dependency is chosen here and then passed inward
+  // through interfaces. The rest of the codebase only sees abstractions.
   const llmProvider: ILLMProvider = env.geminiApiKey
     ? new GeminiLLMProvider(env.geminiApiKey, env.geminiModel)
     : new FallbackLLMProvider();
@@ -43,6 +45,8 @@ export function createContainer() {
   const llmManager = new LLMManager(llmProvider);
   const matchingEngine = new MatchingEngine(new DefaultMatchStrategy(), llmManager);
 
+  // Use cases form the application boundary for HTTP routes and future jobs,
+  // queues, or background workflows.
   return {
     env,
     analyzeJobMatchUseCase: new AnalyzeJobMatchUseCase(
@@ -54,4 +58,3 @@ export function createContainer() {
     createCheckoutSessionUseCase: new CreateCheckoutSessionUseCase(paymentGateway)
   };
 }
-

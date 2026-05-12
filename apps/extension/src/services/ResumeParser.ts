@@ -2,6 +2,8 @@ import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { ResumeDocument } from "@career-assistant/shared";
 
+// Parsing happens in the extension so the user does not need to upload the
+// original PDF before they decide to run analysis.
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export class ResumeParser {
@@ -17,6 +19,8 @@ export class ResumeParser {
         .map((item) => ("str" in item ? item.str : ""))
         .join(" ");
 
+      // The API expects plain text, so the parser intentionally discards layout
+      // and preserves only the reading order needed for semantic analysis.
       pages.push(pageText.trim());
     }
 
